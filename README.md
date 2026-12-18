@@ -1,19 +1,19 @@
 # Azure VM Deployment and Disk Management
 
 **Windows Server Infrastructure with Azure PowerShell**  
-Microsoft Software & Systems Academy (MSSA) — Server and Cloud Administration
+Microsoft Software & Systems Academy (MSSA): Server and Cloud Administration
 
 ![Illustrated cover: Azure VM deployment and disk management with PowerShell](images/azure-vm-cover.jpg)
 
-## Project Overview
+## Overview
 
-I deployed a Windows Server virtual machine in Microsoft Azure, verified remote administration, and attached a managed data disk using Azure PowerShell. The lab focused on managing an existing cloud resource through commands rather than relying only on the Azure Portal.
+I deployed a Windows Server virtual machine in Microsoft Azure, verified remote administration, and attached a managed data disk using Azure PowerShell. I used the commands to create and update the resources, then checked them in the Azure Portal.
 
-### Business Scenario
+### Lab scenario
 
 Adatum's London branch is evaluating Azure for Windows Server workloads. Before moving beyond a test environment, its IT team needs to know whether it can provision servers consistently, administer them remotely, and add storage without rebuilding a VM.
 
-I worked through those requirements using Azure Cloud Shell and PowerShell, then checked the resulting infrastructure in the Azure Portal. The project demonstrates a small administration workflow, not a production deployment or a fully automated provisioning system.
+I worked through those requirements using Azure Cloud Shell and PowerShell, then checked the resulting infrastructure in the Azure Portal. This was a small lab deployment; I ran the administration steps individually.
 
 **Technologies:** Microsoft Azure, Azure PowerShell, Azure Cloud Shell, Windows Server 2022 Azure Edition, Azure Managed Disks, RDP
 
@@ -65,7 +65,7 @@ $vmParams = @{
 $newVM1 = New-AzVM @vmParams
 ```
 
-Using **parameter splatting** kept the VM settings separate from the deployment command. This makes the configuration easier to review and provides a starting point for reusable scripts, although this lab was not a complete automation pipeline.
+Using **parameter splatting** kept the VM settings separate from the deployment command. I could review the settings in one place and reuse them when rerunning a command.
 
 ### Verification
 
@@ -99,7 +99,7 @@ $publicIp | Select-Object Name, IpAddress,
 
 From the Windows lab client, I connected through **Remote Desktop Protocol (RDP)**, authenticated to the Windows Server 2022 VM, and accessed Server Manager.
 
-That test mattered because a successful VM deployment command alone does not establish that the guest operating system is accessible for administration.
+Connecting to Server Manager confirmed that I could administer the Windows guest after deployment.
 
 **Security consideration:** Opening TCP 3389 made remote access straightforward in the lab. For production, RDP exposure should be restricted to trusted management sources or replaced with a controlled access method such as Azure Bastion. I did not configure those production controls in this exercise.
 
@@ -143,7 +143,7 @@ In the Azure Portal, I opened **TestVM1 → Disks** and confirmed that `disk1` a
 | LUN | 0 |
 | Attachment | Displayed under TestVM1 data disks |
 
-**Result:** The managed disk was attached to the existing VM. The screenshot does not demonstrate that the disk was initialized, partitioned, or formatted inside Windows; guest-level storage configuration was outside this lab's verified scope.
+The disk was attached and visible in Azure. Initialization, partitioning, and formatting inside Windows were not part of the recorded checks.
 
 ---
 
@@ -158,9 +158,9 @@ The lab also involved several practical problems:
 | **VM deployment errors** | I investigated a *Subscription not found* error by checking subscription and resource state; its exact cause was not established. A separate password-complexity error was addressed by correcting administrator credentials. |
 | **RDP command in the wrong environment** | `mstsc.exe` failed in Linux-based Azure Cloud Shell. I switched to Remote Desktop Connection on the Windows lab client. |
 
-These issues reinforced that cloud administration requires understanding **PowerShell sessions, module dependencies, Azure resource state, and where commands actually run**—not just knowing the right cmdlets.
+I had to check the PowerShell session, loaded modules, Azure resource state, and the machine running each command. The `mstsc.exe` error was a useful reminder that Cloud Shell and the Windows lab client are different environments.
 
-## Results and Operational Value
+## Results
 
 | Requirement | Demonstrated result |
 |---|---|
@@ -169,9 +169,9 @@ These issues reinforced that cloud administration requires understanding **Power
 | Administer the server remotely | RDP connection and Server Manager access confirmed |
 | Expand existing VM storage | 1 GiB managed disk attached and visible in Azure Portal |
 
-The workflow shows how a systems administrator can provision and inspect Azure resources, connect to a Windows Server instance, and modify storage after deployment. Hashtable-based configuration and PowerShell cmdlets provide a foundation for repeatable administration, but **no production-scale time or cost savings were measured**.
+I completed the deployment, remote-access check, and storage update through this workflow. The hashtable made the settings easier to reuse. I did not measure time or cost savings.
 
-The lab included `Remove-AzResourceGroup -Name ResourceGroup1 -Force` as a cleanup procedure. Final cleanup was not independently verified in the retained evidence; resource-group deletion is destructive and should only be run after checking dependencies and retention requirements.
+The lab included `Remove-AzResourceGroup -Name ResourceGroup1 -Force` as a cleanup procedure. I do not have a final cleanup result in the lab record. Before using that command, check that the group contains only disposable lab resources and that any required data has been saved.
 
 ## What I Learned
 
