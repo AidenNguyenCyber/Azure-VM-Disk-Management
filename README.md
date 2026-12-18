@@ -81,7 +81,7 @@ $newVM1 | Get-AzNetworkInterface |
 
 ![Azure PowerShell output identifying TestVM1 and ResourceGroup1](images/01-vm-deployment-powershell.png)
 
-The output identified `TestVM1` in `ResourceGroup1`, in the East US region. This verified the deployed Azure resource, while the next step checked whether the server was actually reachable.
+PowerShell returned `TestVM1` in `ResourceGroup1`, in East US. I then used RDP to check access to the Windows guest.
 
 ## 2. Verify Remote Administration
 
@@ -127,7 +127,7 @@ Update-AzVM `
     -VM $VirtualMachine
 ```
 
-The distinction between the last two commands was useful: **`Add-AzVMDataDisk` changes the local VM configuration object; `Update-AzVM` applies the change to Azure.**
+**`Add-AzVMDataDisk` changes the local VM configuration object; `Update-AzVM` applies the change to Azure.** Both commands are needed to attach the disk through this workflow.
 
 ### Verification
 
@@ -149,16 +149,16 @@ The disk was attached and visible in Azure. Initialization, partitioning, and fo
 
 ## Troubleshooting
 
-The lab also involved several practical problems:
+I ran into four issues during deployment and administration:
 
-| Issue | Response and lesson |
+| Issue | Action and result |
 |---|---|
 | **Az.Accounts failed to load** | A `Microsoft.ApplicationInsights` assembly dependency caused a module error. I updated PowerShell and moved to PowerShell 7, after which Azure authentication worked. |
 | **Cloud Shell session restarted** | The credential variable was lost. I recreated it with `Get-Credential` and reassigned `$vmParams.Credential = $cred`. Hashtable values do not automatically update when the original variable changes. |
 | **VM deployment errors** | I investigated a *Subscription not found* error by checking subscription and resource state; its exact cause was not established. A separate password-complexity error was addressed by correcting administrator credentials. |
 | **RDP command in the wrong environment** | `mstsc.exe` failed in Linux-based Azure Cloud Shell. I switched to Remote Desktop Connection on the Windows lab client. |
 
-I had to check the PowerShell session, loaded modules, Azure resource state, and the machine running each command. The `mstsc.exe` error was a useful reminder that Cloud Shell and the Windows lab client are different environments.
+I checked the PowerShell session, loaded modules, Azure resource state, and the machine running each command. In the RDP case, the command needed to run on the Windows lab client; my Cloud Shell session was running Linux.
 
 ## Results
 
@@ -173,8 +173,8 @@ I completed the deployment, remote-access check, and storage update through this
 
 The lab included `Remove-AzResourceGroup -Name ResourceGroup1 -Force` as a cleanup procedure. I do not have a final cleanup result in the lab record. Before using that command, check that the group contains only disposable lab resources and that any required data has been saved.
 
-## What I Learned
+## Configuration and validation
 
-The most useful part was understanding the difference between **describing a desired configuration** and **applying it to a running Azure resource**. I also saw why deployment verification has multiple parts: PowerShell can confirm the Azure VM object, RDP checks actual server access, and the Portal confirms the managed disk attachment.
+Changing the PowerShell VM object and applying that configuration to Azure are separate steps. I checked the result at each level: PowerShell returned the VM configuration, RDP confirmed server access, and the Portal showed the managed disk attachment. Initialization and formatting inside Windows were not part of the recorded checks.
 
-**Skills practiced:** Azure PowerShell · VM Provisioning · Parameter Splatting · Azure Networking · Remote Administration · Azure Managed Disks · VM Configuration Updates · Troubleshooting
+**Technical scope:** Azure PowerShell · VM Provisioning · Parameter Splatting · Azure Networking · Remote Administration · Azure Managed Disks · VM Configuration Updates · Troubleshooting
